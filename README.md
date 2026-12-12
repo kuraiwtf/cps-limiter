@@ -6,11 +6,15 @@
 
 A small Linux app that caps your mouse clicks per second, with a Discord-style window and a tray icon.
 
+<a href="https://github.com/kuraiwtf/cps-limiter/commits/main"><img src="https://img.shields.io/github/commit-activity/t/kuraiwtf/cps-limiter?style=for-the-badge&label=commits&color=5865F2&labelColor=18181B" alt="Commits" /></a>
+<a href="https://github.com/kuraiwtf/cps-limiter/graphs/contributors"><img src="https://img.shields.io/github/contributors/kuraiwtf/cps-limiter?style=for-the-badge&color=5865F2&labelColor=18181B" alt="Contributors" /></a>
+<a href="https://github.com/kuraiwtf/cps-limiter/stargazers"><img src="https://img.shields.io/github/stars/kuraiwtf/cps-limiter?style=for-the-badge&color=5865F2&labelColor=18181B" alt="Stars" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5865F2?style=for-the-badge&labelColor=18181B" alt="MIT" /></a>
+<br/>
 <img src="https://img.shields.io/badge/Rust-CE412B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
 <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
 <img src="https://img.shields.io/badge/Wayland_%26_X11-5865F2?style=for-the-badge&labelColor=18181B" alt="Wayland and X11" />
 <img src="https://img.shields.io/badge/iced_0.14-5865F2?style=for-the-badge&labelColor=18181B" alt="iced 0.14" />
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5865F2?style=for-the-badge&labelColor=18181B" alt="MIT" /></a>
 
 <br/>
 
@@ -89,6 +93,21 @@ cargo test -- --ignored   # end to end, on an isolated virtual mouse
 
 - Touchpads and virtual mice (created by remapping tools, for example) are not limited.
 - GNOME needs the AppIndicator extension to show the tray icon. Without a tray, closing the window quits the app.
+
+## Contributors
+
+<a href="https://github.com/kuraiwtf/cps-limiter/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=kuraiwtf/cps-limiter" alt="Contributors" />
+</a>
+
+## Star history
+
+<a href="https://star-history.com/#kuraiwtf/cps-limiter&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=kuraiwtf/cps-limiter&type=Date&theme=dark" />
+    <img src="https://api.star-history.com/svg?repos=kuraiwtf/cps-limiter&type=Date" alt="Star history" width="600" />
+  </picture>
+</a>
 
 ## License
 
