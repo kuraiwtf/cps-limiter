@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CPS Limiter
+Comment=Limite le nombre de clics par seconde de la souris
+Exec=cps-limiter
+Icon=cps-limiter
+Terminal=false
+Categories=Utility;Settings;
+StartupWMClass=cps-limiter
