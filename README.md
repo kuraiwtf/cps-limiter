@@ -6,6 +6,7 @@
 
 A small Linux app that caps your mouse clicks per second, with a Discord-style window and a tray icon.
 
+<a href="https://github.com/kuraiwtf/cps-limiter/releases/latest"><img src="https://img.shields.io/github/v/release/kuraiwtf/cps-limiter?style=for-the-badge&label=version&color=5865F2&labelColor=18181B" alt="Latest version" /></a>
 <a href="https://github.com/kuraiwtf/cps-limiter/commits/main"><img src="https://img.shields.io/github/commit-activity/t/kuraiwtf/cps-limiter?style=for-the-badge&label=commits&color=5865F2&labelColor=18181B" alt="Commits" /></a>
 <a href="https://github.com/kuraiwtf/cps-limiter/graphs/contributors"><img src="https://img.shields.io/github/contributors/kuraiwtf/cps-limiter?style=for-the-badge&color=5865F2&labelColor=18181B" alt="Contributors" /></a>
 <a href="https://github.com/kuraiwtf/cps-limiter/stargazers"><img src="https://img.shields.io/github/stars/kuraiwtf/cps-limiter?style=for-the-badge&color=5865F2&labelColor=18181B" alt="Stars" /></a>
@@ -59,6 +60,17 @@ The virtual mouse keeps the name and IDs of the real one, so per-device speed an
 | `tray` | Tray icon and menu. |
 | `platform` | Single instance, autostart and udev rule installation. |
 | `config` | Settings, stored in `~/.config/cps-limiter/config.toml`. |
+
+## Installing
+
+Download `cps-limiter-<version>-x86_64-linux.tar.gz` from the [latest release](https://github.com/kuraiwtf/cps-limiter/releases/latest), then extract it to `~/.local`, no root needed:
+
+```sh
+mkdir -p ~/.local
+tar -xzf cps-limiter-*-x86_64-linux.tar.gz -C ~/.local --strip-components=1
+```
+
+`~/.local/bin` must be in your `PATH` for the application menu entry to work. The binary requires glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40...); on older systems, [build it from source](#building).
 
 ## Usage
 
