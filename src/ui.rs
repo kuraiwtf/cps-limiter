@@ -8,14 +8,14 @@ use iced::widget::{
     Space, button, column, container, mouse_area, row, scrollable, slider, svg, text, toggler,
 };
 use iced::{Alignment, Color, Element, Fill, Font, Size, Subscription, Task, Theme, window};
-use ksni::blocking::Handle;
 
 use crate::config::{ButtonConfig, Config, MAX_CPS, MIN_CPS};
 use crate::engine::{Engine, Problem};
 use crate::platform;
 use crate::style::*;
-use crate::tray::{Signal, Tray, icon_rgba};
+use crate::tray::{self, Signal, icon_rgba};
 
+/// Installée sur la plupart des bureaux Linux, embarquée sous Windows.
 pub const FONT: Font = Font::with_name("Noto Sans");
 const SEMIBOLD: Font = Font {
     weight: Weight::Semibold,
@@ -52,7 +52,9 @@ pub enum Message {
     Limit(Side, u32),
     Save,
     Autostart(bool),
+    #[cfg(target_os = "linux")]
     InstallRule,
+    #[cfg(target_os = "linux")]
     RuleInstalled(Result<(), String>),
     Drag,
     Minimize,
@@ -62,10 +64,11 @@ pub enum Message {
 pub struct App {
     config: Config,
     engine: Arc<Engine>,
-    tray: Option<Handle<Tray>>,
+    tray: Option<tray::Handle>,
     window: Option<window::Id>,
     page: Page,
     autostart: bool,
+    #[cfg(target_os = "linux")]
     installing: bool,
     error: Option<String>,
 }
@@ -74,7 +77,7 @@ impl App {
     pub fn new(
         config: Config,
         engine: Arc<Engine>,
-        tray: Option<Handle<Tray>>,
+        tray: Option<tray::Handle>,
         hidden: bool,
     ) -> (Self, Task<Message>) {
         let mut app = Self {
@@ -84,6 +87,7 @@ impl App {
             window: None,
             page: Page::Limiter,
             autostart: platform::autostart_enabled(),
+            #[cfg(target_os = "linux")]
             installing: false,
             error: None,
         };
@@ -106,8 +110,16 @@ impl App {
             // de la dernière fenêtre.
             exit_on_close_request: false,
             icon: window::icon::from_rgba(rgba, width, height).ok(),
+            #[cfg(target_os = "linux")]
             platform_specific: window::settings::PlatformSpecific {
                 application_id: "cps-limiter".into(),
+                ..Default::default()
+            },
+            // Coins arrondis et ombre de Windows 11, malgré l'absence de bordure.
+            #[cfg(windows)]
+            platform_specific: window::settings::PlatformSpecific {
+                corner_preference: window::settings::platform::CornerPreference::Round,
+                undecorated_shadow: true,
                 ..Default::default()
             },
             ..Default::default()
@@ -145,7 +157,7 @@ impl App {
         self.engine.apply(&self.config);
         if let Some(tray) = &self.tray {
             let enabled = self.config.enabled;
-            tray.update(|t| t.enabled = enabled);
+            tray.set_enabled(enabled);
         }
         self.save();
     }
@@ -165,7 +177,11 @@ impl App {
                 self.config.enabled = !self.config.enabled;
                 self.commit();
             }
-            Message::Signal(Signal::Quit) => return iced::exit(),
+            Message::Signal(Signal::Quit) => {
+                // Retire l'icône tout de suite, sans attendre la fin du processus.
+                self.tray = None;
+                return iced::exit();
+            }
             Message::Tick => {}
             Message::CloseRequested(id) => {
                 if self.window == Some(id) {
@@ -192,6 +208,7 @@ impl App {
                     .map(|e| format!("Démarrage automatique : {e}"));
                 self.autostart = platform::autostart_enabled();
             }
+            #[cfg(target_os = "linux")]
             Message::InstallRule => {
                 self.installing = true;
                 return Task::perform(
@@ -203,6 +220,7 @@ impl App {
                     Message::RuleInstalled,
                 );
             }
+            #[cfg(target_os = "linux")]
             Message::RuleInstalled(result) => {
                 self.installing = false;
                 self.error = result.err();
@@ -459,6 +477,7 @@ impl App {
 
     fn problem(&self, problem: Problem) -> Element<'_, Message> {
         match problem {
+            #[cfg(target_os = "linux")]
             Problem::Permission => banner(
                 YELLOW,
                 row![

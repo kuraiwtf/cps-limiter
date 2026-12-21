@@ -1,10 +1,20 @@
+// Pas de console derrière la fenêtre.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 mod config;
-mod engine;
 mod limiter;
-mod platform;
 mod style;
 mod tray;
 mod ui;
+
+#[cfg(target_os = "linux")]
+#[path = "linux/mod.rs"]
+mod sys;
+#[cfg(windows)]
+#[path = "windows/mod.rs"]
+mod sys;
+
+use sys::{engine, platform};
 
 use std::cell::RefCell;
 use std::error::Error;
@@ -13,7 +23,7 @@ use iced::futures::channel::mpsc;
 
 use config::Config;
 use engine::Engine;
-use tray::{Signal, Tray};
+use tray::Signal;
 use ui::App;
 
 const USAGE: &str = "Usage : cps-limiter [--hidden]
@@ -44,12 +54,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let config = Config::load();
     let engine = Engine::start(&config);
-    let tray = Tray::spawn(config.enabled, tx, hidden)
+    let tray = tray::spawn(config.enabled, tx, hidden)
         .inspect_err(|e| eprintln!("zone de notification indisponible : {e}"))
         .ok();
 
     let init = RefCell::new(Some((config, engine, tray)));
-    iced::daemon(
+    let app = iced::daemon(
         move || {
             let (config, engine, tray) = init.take().expect("démarrage unique");
             App::new(config, engine, tray, hidden)
@@ -60,7 +70,12 @@ fn main() -> Result<(), Box<dyn Error>> {
     .title("CPS Limiter")
     .theme(ui::theme)
     .subscription(App::subscription)
-    .default_font(ui::FONT)
-    .run()?;
+    .default_font(ui::FONT);
+    // Windows n'a pas Noto Sans : sans police connue, aucun texte ne s'affiche.
+    #[cfg(windows)]
+    let app = app
+        .font(include_bytes!("../assets/fonts/NotoSans-Regular.ttf").as_slice())
+        .font(include_bytes!("../assets/fonts/NotoSans-Bold.ttf").as_slice());
+    app.run()?;
     Ok(())
 }

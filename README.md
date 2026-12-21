@@ -4,7 +4,7 @@
 
 # CPS Limiter
 
-A small Linux app that caps your mouse clicks per second, with a Discord-style window and a tray icon.
+A small Linux and Windows 11 app that caps your mouse clicks per second, with a Discord-style window and a tray icon.
 
 <a href="https://github.com/kuraiwtf/cps-limiter/releases/latest"><img src="https://img.shields.io/github/v/release/kuraiwtf/cps-limiter?style=for-the-badge&label=version&color=5865F2&labelColor=18181B" alt="Latest version" /></a>
 <a href="https://github.com/kuraiwtf/cps-limiter/commits/main"><img src="https://img.shields.io/github/commit-activity/t/kuraiwtf/cps-limiter?style=for-the-badge&label=commits&color=5865F2&labelColor=18181B" alt="Commits" /></a>
@@ -14,6 +14,7 @@ A small Linux app that caps your mouse clicks per second, with a Discord-style w
 <br/>
 <img src="https://img.shields.io/badge/Rust-CE412B?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
 <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
+<img src="https://img.shields.io/badge/Windows_11-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Windows 11" />
 <img src="https://img.shields.io/badge/Wayland_%26_X11-5865F2?style=for-the-badge&labelColor=18181B" alt="Wayland and X11" />
 <img src="https://img.shields.io/badge/iced_0.14-5865F2?style=for-the-badge&labelColor=18181B" alt="iced 0.14" />
 
@@ -25,7 +26,7 @@ A small Linux app that caps your mouse clicks per second, with a Discord-style w
 
 ---
 
-Clicks above the limit are dropped before any application sees them. It works at the input device level, so it doesn't depend on the desktop or the game. The interface is in French.
+Clicks above the limit are dropped before any application sees them. It works below the desktop (at the input device level on Linux, through a system-wide mouse hook on Windows), so it doesn't depend on the game. The interface is in French.
 
 ## What's inside
 
@@ -52,16 +53,22 @@ flowchart LR
 
 The virtual mouse keeps the name and IDs of the real one, so per-device speed and acceleration settings should carry over. Turning the limiter off or quitting gives the real mouse back to the system.
 
+On Windows, a low-level mouse hook (`WH_MOUSE_LL`) sees every click before it is dispatched and swallows the ones over the limit. Nothing is installed and no administrator rights are needed; the hook is removed as soon as the limiter is turned off or the app quits.
+
 | Module | What it is |
 | --- | --- |
 | `limiter` | The limiting algorithm, independent of the hardware. |
-| `engine` | Mouse detection, capture and filtered output. |
 | `ui`, `style` | The window and its theme. |
-| `tray` | Tray icon and menu. |
-| `platform` | Single instance, autostart and udev rule installation. |
-| `config` | Settings, stored in `~/.config/cps-limiter/config.toml`. |
+| `config` | Settings, stored in `~/.config/cps-limiter/config.toml` (`%APPDATA%\cps-limiter\config.toml` on Windows). |
+| `linux/`, `windows/` | Per-platform `engine` (mouse capture and filtering), `tray` (tray icon and menu) and `platform` (single instance, autostart, udev rule). |
 
 ## Installing
+
+### Windows 11
+
+Download `cps-limiter-<version>-x86_64-windows.zip` from the [latest release](https://github.com/kuraiwtf/cps-limiter/releases/latest), extract it anywhere and run `cps-limiter.exe`. It's a single portable executable: no installer, no administrator rights. The executable isn't signed, so SmartScreen may ask for confirmation on first launch ("More info", then "Run anyway").
+
+### Linux
 
 Download `cps-limiter-<version>-x86_64-linux.tar.gz` from the [latest release](https://github.com/kuraiwtf/cps-limiter/releases/latest), then extract it to `~/.local`, no root needed:
 
@@ -82,28 +89,33 @@ The limiter is off on first launch. Turn it on from the window or the tray.
 | Middle-click the tray icon | Turn the limiter on or off |
 | `cps-limiter --hidden` | Start in the tray, without a window |
 
+On Windows, the tray icon may land in the hidden icons overflow (`^`); drag it onto the taskbar to keep it visible. Autostart adds an entry to `HKCU\...\CurrentVersion\Run`, which shows up in Task Manager's startup apps.
+
 > [!NOTE]
-> The app needs access to the mouse and to `/dev/uinput`. If the system denies it, an "Autoriser" button installs [a udev rule](packaging/70-cps-limiter.rules) through polkit.
+> On Linux, the app needs access to the mouse and to `/dev/uinput`. If the system denies it, an "Autoriser" button installs [a udev rule](packaging/70-cps-limiter.rules) through polkit.
 
 ## Building
 
 Requires a recent stable Rust toolchain.
 
 ```sh
-./install.sh            # build and install to ~/.local, no root needed
-cargo run --release     # or run it directly
+./install.sh            # Linux: build and install to ~/.local, no root needed
+cargo run --release     # or run it directly (Linux or Windows)
 ```
+
+On Windows, the MSVC toolchain is needed (Visual Studio Build Tools with the "Desktop development with C++" workload); the executable ends up in `target\release\cps-limiter.exe`.
 
 Tests:
 
 ```sh
 cargo test
-cargo test -- --ignored   # end to end, on an isolated virtual mouse
+cargo test -- --ignored   # Linux only: end to end, on an isolated virtual mouse
 ```
 
 ## Limitations
 
-- Touchpads and virtual mice (created by remapping tools, for example) are not limited.
+- Touchpads and virtual mice (created by remapping tools, for example) are not limited. On Windows, clicks injected by software (macros, autoclickers) are not limited either.
+- On Windows, clicks aimed at a window running as administrator are not seen by the hook; run CPS Limiter as administrator too if a game needs it.
 - GNOME needs the AppIndicator extension to show the tray icon. Without a tray, closing the window quits the app.
 
 ## Contributors

@@ -10,7 +10,7 @@ use std::{env, fs, thread};
 
 use crate::config::config_home;
 
-const UDEV_RULE: &str = include_str!("../packaging/70-cps-limiter.rules");
+const UDEV_RULE: &str = include_str!("../../packaging/70-cps-limiter.rules");
 
 /// Renvoie `false` si une instance tourne déjà, après lui avoir demandé
 /// d'afficher sa fenêtre (si `show`).

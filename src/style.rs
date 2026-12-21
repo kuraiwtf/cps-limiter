@@ -12,6 +12,7 @@ pub const SELECTED: Color = color!(0x404249);
 pub const TRACK: Color = color!(0x4e5058);
 pub const OFF: Color = color!(0x80848e);
 pub const BLURPLE: Color = color!(0x5865f2);
+#[cfg(target_os = "linux")]
 pub const BLURPLE_DARK: Color = color!(0x4752c4);
 pub const GREEN: Color = color!(0x23a55a);
 pub const YELLOW: Color = color!(0xf0b232);
@@ -66,6 +67,8 @@ pub fn window_button(hover: Color) -> impl Fn(&Theme, button::Status) -> button:
     }
 }
 
+/// Seul bouton d'action : l'autorisation udev.
+#[cfg(target_os = "linux")]
 pub fn primary(_: &Theme, status: button::Status) -> button::Style {
     match status {
         button::Status::Active => flat(Some(BLURPLE), Color::WHITE, 3.0),

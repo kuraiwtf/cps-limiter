@@ -63,6 +63,14 @@ impl Config {
     }
 }
 
+#[cfg(windows)]
+pub fn config_home() -> PathBuf {
+    env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env::var_os("USERPROFILE").unwrap_or_default()))
+}
+
+#[cfg(not(windows))]
 pub fn config_home() -> PathBuf {
     env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
