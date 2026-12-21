@@ -93,15 +93,22 @@ jobs:
       - name: Build
         run: cargo build --release --locked
 
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$($env:TAG.TrimStart('v'))" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Package
         run: |
           name="cps-limiter-$TAG-x86_64-windows"
-          mkdir "$name"
-          cp target/release/cps-limiter.exe LICENSE "$name/"
-          7z a "$name.zip" "$name"
-          sha256sum "$name.zip" > "$name.zip.sha256"
+          cp target/release/cps-limiter.exe "$name-portable.exe"
+          cp target/installer/cps-limiter-setup.exe "$name-setup.exe"
+          for file in "$name"-*.exe; do
+            sha256sum "$file" > "$file.sha256"
+          done
 
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" cps-limiter-*.zip cps-limiter-*.sha256 --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" cps-limiter-*.exe cps-limiter-*.sha256 --clobber --repo "$GITHUB_REPOSITORY"

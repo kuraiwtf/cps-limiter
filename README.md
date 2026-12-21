@@ -53,7 +53,7 @@ flowchart LR
 
 The virtual mouse keeps the name and IDs of the real one, so per-device speed and acceleration settings should carry over. Turning the limiter off or quitting gives the real mouse back to the system.
 
-On Windows, a low-level mouse hook (`WH_MOUSE_LL`) sees every click before it is dispatched and swallows the ones over the limit. Nothing is installed and no administrator rights are needed; the hook is removed as soon as the limiter is turned off or the app quits.
+On Windows, a low-level mouse hook (`WH_MOUSE_LL`) sees every click before it is dispatched and swallows the ones over the limit. No driver is installed and no administrator rights are needed; the hook is removed as soon as the limiter is turned off or the app quits.
 
 | Module | What it is |
 | --- | --- |
@@ -66,7 +66,12 @@ On Windows, a low-level mouse hook (`WH_MOUSE_LL`) sees every click before it is
 
 ### Windows 11
 
-Download `cps-limiter-<version>-x86_64-windows.zip` from the [latest release](https://github.com/kuraiwtf/cps-limiter/releases/latest), extract it anywhere and run `cps-limiter.exe`. It's a single portable executable: no installer, no administrator rights. The executable isn't signed, so SmartScreen may ask for confirmation on first launch ("More info", then "Run anyway").
+Two versions are available in the [latest release](https://github.com/kuraiwtf/cps-limiter/releases/latest); neither needs administrator rights:
+
+- **Installer**: run `cps-limiter-<version>-x86_64-windows-setup.exe`. It installs the app for the current user, with a Start menu shortcut and an uninstaller. To update, quit the app from the tray and run the newer installer.
+- **Portable**: download `cps-limiter-<version>-x86_64-windows-portable.exe`, put it anywhere and run it. Nothing to extract or install.
+
+Both keep their settings in `%APPDATA%\cps-limiter`. The files aren't signed, so SmartScreen may ask for confirmation on first launch ("More info", then "Run anyway").
 
 ### Linux
 
