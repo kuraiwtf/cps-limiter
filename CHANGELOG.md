@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/kuraiwtf/cps-limiter/compare/v0.2.0...v0.3.0) (2026-12-21)
+
+
+### Features
+
+* add Windows installer and portable executable ([8ead203](https://github.com/kuraiwtf/cps-limiter/commit/8ead2032c27fad01bf9c628778cd5907b9bad89c))
+
 ## [0.2.0](https://github.com/kuraiwtf/cps-limiter/compare/v0.1.0...v0.2.0) (2026-12-21)
 
 
